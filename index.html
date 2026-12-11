@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b65"><title>GPS Taran Payeen | School Portal</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="brand"><div class="crest">GPS</div><div><h1>GPS TARAN PAYEEN</h1><p>EMIS 13948 · Dir Lower · Academic Session 2026–27</p></div></div><div class="head-actions"><span id="connection" class="pill">Checking…</span><button id="installBtn" class="ghost" hidden>Install app</button></div></header>
+<div class="shell">
+<aside><div class="userbox"><b id="userLabel">Local administrator</b><small id="roleLabel">Head Teacher</small></div>
+<nav id="nav">
+<button class="nav active" data-page="dashboard">▦ Dashboard</button><button class="nav" data-page="students">♙ Students</button><button class="nav" data-page="attendance">✓ Attendance</button><button class="nav" data-page="exams">▤ Exams & Marks</button><button class="nav" data-page="results">▥ Results / DMC</button><button class="nav" data-page="staff">♧ Staff</button><button class="nav" data-page="parents">⌂ Parent access</button><button class="nav" data-page="backup">⚙ Backup & Settings</button></nav>
+<div class="side-note">Offline-first demo<br><small>Data stays on this device until you export or connect a backend.</small></div></aside>
+<main id="main"></main></div>
+<div id="toast" role="status"></div>
+<dialog id="modal"><form method="dialog"><div id="modalBody"></div><div class="modal-actions"><button class="ghost" value="cancel">Cancel</button><button id="modalSave" class="primary" value="default">Save</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>
