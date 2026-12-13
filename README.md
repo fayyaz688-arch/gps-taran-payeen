@@ -49,3 +49,10 @@ Free-plan quotas and terms can change. Verify current provider limits before dep
 - Parent access preview
 - JSON backup/restore and CSV student export
 - PWA manifest and service worker
+
+
+## Updated school setup
+- Dashboard header includes the supplied GPS Taran Payeen logo (`school-logo.png`).
+- Academic year 2026–27 has exactly two examination terms: Spring Semester and Fall Semester. No Annual Examination is configured.
+- Subjects include Drawing and Quran Studies.
+- Existing browser settings are migrated to the two-semester structure when the updated app loads.
