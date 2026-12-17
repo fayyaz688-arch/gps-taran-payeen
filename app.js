@@ -73,5 +73,5 @@ function exportCSV(){let csv=['Roll Number,Admission Number,Name,Father,Date of 
 function status(){let online=navigator.onLine;document.querySelector('#connection').textContent=online?'Online · local data':'Offline · local data';document.querySelector('#connection').style.background=online?'#e5f5ec':'#fff1db';document.querySelector('#connection').style.color=online?'#17633c':'#805317'}
 window.addEventListener('online',status);window.addEventListener('offline',status);status();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.querySelector('#installBtn').hidden=false});
+window.addEventListener('online',status);window.addEventListener('offline',status);initAuth();
 document.querySelector('#installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}};
