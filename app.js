@@ -1,4 +1,7 @@
-const KEY='gps_taran_payeen_v1';
+const SUPABASE_URL = 'https://rhiuahsjkcywfvypcxph.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_D6vTUVEHfLe0EKKQePU6hw_sNOHnPxh';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+console.log('GPS Taran Payeen: Supabase client initialized');const KEY='gps_taran_payeen_v1';
 const classes=['Nursery','KG','1','2','3','4','5'];
 const subjects=['English','Urdu','Pashto','Mathematics','General Science','Islamiyat','Social Studies','Drawing','Quran Studies'];
 const blank=()=>({students:[],attendance:{},exams:[{id:'sem1',name:'Spring Semester',max:50},{id:'sem2',name:'Fall Semester',max:50}],marks:{},staff:[],parentCodes:{}});
