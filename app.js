@@ -70,7 +70,40 @@ function openStaff(){modal(`<h2>Add staff member</h2>${field('Name','tName')}${f
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='GPS-Taran-Payeen-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.students||!x.marks)throw 0;db={...blank(),...x};save();render();toast('Backup restored')}catch{toast('Invalid backup file')}};r.readAsText(f)}
 function exportCSV(){let csv=['Roll Number,Admission Number,Name,Father,Date of Birth,Admission Date,Parent Name,Parent Phone,Class,Gender',...db.students.map(s=>[s.roll,s.admissionNo,s.name,s.father,s.dob,s.admissionDate,s.parentName,s.parentPhone,s.cls,s.gender].map(x=>'"'+String(x||'').replaceAll('"','""')+'"').join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='GPS-Taran-Payeen-students.csv';a.click();URL.revokeObjectURL(a.href)}
-function renderLogin(message=''){
+function renderPasswordReset(message=''){
+ document.querySelector('#nav').style.display='none';
+ document.querySelector('.side-note').style.display='none';
+ document.querySelector('#main').innerHTML=`
+ <section class="panel" style="max-width:430px;margin:45px auto;padding:25px">
+ <h2>Set New Password</h2>
+ <p>Enter your new password below.</p>
+ <form onsubmit="updatePassword(event)">
+ <div class="field"><label>New Password</label>
+ <input id="newPassword" type="password" minlength="8" required></div>
+ <div class="field"><label>Confirm Password</label>
+ <input id="confirmPassword" type="password" minlength="8" required></div>
+ <p style="color:#b42318">${esc(message)}</p>
+ <button class="primary" type="submit">Update Password</button>
+ </form>
+ </section>`;
+}
+
+async function updatePassword(event){
+ event.preventDefault();
+ const password=document.querySelector('#newPassword').value;
+ const confirm=document.querySelector('#confirmPassword').value;
+ if(password!==confirm){
+  renderPasswordReset('Passwords do not match.');
+  return;
+ }
+ const {error}=await sb.auth.updateUser({password});
+ if(error){
+  renderPasswordReset(error.message);
+  return;
+ }
+ await sb.auth.signOut();
+ renderLogin('Password updated. Please sign in with your new password.');
+}function renderLogin(message=''){
  document.querySelector('#nav').style.display='none';
  document.querySelector('.side-note').style.display='none';
  document.querySelector('#userLabel').textContent='Secure login';
