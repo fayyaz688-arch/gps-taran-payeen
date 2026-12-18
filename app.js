@@ -70,6 +70,80 @@ function openStaff(){modal(`<h2>Add staff member</h2>${field('Name','tName')}${f
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='GPS-Taran-Payeen-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.students||!x.marks)throw 0;db={...blank(),...x};save();render();toast('Backup restored')}catch{toast('Invalid backup file')}};r.readAsText(f)}
 function exportCSV(){let csv=['Roll Number,Admission Number,Name,Father,Date of Birth,Admission Date,Parent Name,Parent Phone,Class,Gender',...db.students.map(s=>[s.roll,s.admissionNo,s.name,s.father,s.dob,s.admissionDate,s.parentName,s.parentPhone,s.cls,s.gender].map(x=>'"'+String(x||'').replaceAll('"','""')+'"').join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='GPS-Taran-Payeen-students.csv';a.click();URL.revokeObjectURL(a.href)}
+function renderLogin(message=''){
+ document.querySelector('#nav').style.display='none';
+ document.querySelector('.side-note').style.display='none';
+ document.querySelector('#userLabel').textContent='Secure login';
+ document.querySelector('#roleLabel').textContent='GPS Taran Payeen';
+ document.querySelector('#main').innerHTML=`
+ <section class="panel" style="max-width:430px;margin:45px auto;padding:25px">
+ <h2>School Portal Login</h2>
+ <p class="muted">Sign in with your authorized school account.</p>
+ <form onsubmit="login(event)">
+ <div class="field"><label>Email address</label>
+ <input id="loginEmail" type="email" required autocomplete="username"></div>
+ <div class="field"><label>Password</label>
+ <input id="loginPassword" type="password" required autocomplete="current-password"></div>
+ <p id="loginError" style="color:#b42318">${esc(message)}</p>
+ <button class="primary" type="submit" style="width:100%">Sign in</button>
+ </form>
+ </section>`;
+}
+
+async function login(event){
+ event.preventDefault();
+ const email=document.querySelector('#loginEmail').value.trim();
+ const password=document.querySelector('#loginPassword').value;
+ const button=document.querySelector('#main button[type="submit"]');
+ button.disabled=true;
+ button.textContent='Signing in...';
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){
+  renderLogin('Login failed: '+error.message);
+  return;
+ }
+ await openPortal(data.user);
+}
+
+async function openPortal(user){
+ const {data:role,error}=await sb.from('user_roles')
+  .select('role').eq('user_id',user.id).maybeSingle();
+
+ if(error||!role||role.role!=='head_teacher'){
+  await sb.auth.signOut();
+  renderLogin('This account is not authorized for Head Teacher access.');
+  return;
+ }
+
+ document.querySelector('#nav').style.display='';
+ document.querySelector('.side-note').style.display='';
+ document.querySelector('#userLabel').textContent=user.email||'Head Teacher';
+ document.querySelector('#roleLabel').textContent='Head Teacher';
+
+ let logout=document.querySelector('#logoutBtn');
+ if(!logout){
+  logout=document.createElement('button');
+  logout.id='logoutBtn';
+  logout.className='ghost';
+  logout.textContent='Sign out';
+  logout.onclick=async()=>{
+   await sb.auth.signOut();
+   renderLogin('You have signed out.');
+  };
+  document.querySelector('.head-actions').appendChild(logout);
+ }
+ status();
+ render();
+}
+
+async function initAuth(){
+ const {data,error}=await sb.auth.getSession();
+ if(error||!data.session){
+  renderLogin();
+  return;
+ }
+ await openPortal(data.session.user);
+}
 function status(){let online=navigator.onLine;document.querySelector('#connection').textContent=online?'Online · local data':'Offline · local data';document.querySelector('#connection').style.background=online?'#e5f5ec':'#fff1db';document.querySelector('#connection').style.color=online?'#17633c':'#805317'}
 window.addEventListener('online',status);window.addEventListener('offline',status);status();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
