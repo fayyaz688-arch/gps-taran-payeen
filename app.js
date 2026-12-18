@@ -171,6 +171,27 @@ async function openPortal(user){
 
 async function initAuth(){
  const {data,error}=await sb.auth.getSession();
+
+ if(error){
+  renderLogin(error.message);
+  return;
+ }
+
+ const session=data.session;
+
+ if(session && window.location.hash.includes('type=recovery')){
+  renderPasswordReset();
+  return;
+ }
+
+ if(!session){
+  renderLogin();
+  return;
+ }
+
+ await openPortal(session.user);
+}
+ const {data,error}=await sb.auth.getSession();
  if(error||!data.session){
   renderLogin();
   return;
